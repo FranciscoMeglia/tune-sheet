@@ -33,14 +33,17 @@
 
         <section>
           <h3>System</h3>
-          <div class="seg" id="system">
-            <button data-sys="vbar">VBar EVO</button>
-            <button data-sys="rf">Rotorflight</button>
-          </div>
+          <!-- one button per system, generated from src/systems/index.js -->
+          <div class="seg" id="system"></div>
         </section>
 
         <section>
-          <h3>Model photo</h3>
+          <h3>
+            Model photo
+            <button type="button" class="section-reset" data-reset="photo" title="Reset size, position and mirroring (keeps the photo)">
+              Reset
+            </button>
+          </h3>
           <div class="row">
             <button class="btn" id="photo-pick">Upload photo</button>
             <button class="btn ghost" id="photo-clear">Remove</button>
@@ -68,7 +71,12 @@
         </section>
 
         <section>
-          <h3>Background</h3>
+          <h3>
+            Background
+            <button type="button" class="section-reset" data-reset="background" title="Reset background colors to this system's defaults">
+              Reset
+            </button>
+          </h3>
           <div class="presets" id="presets"></div>
           <div class="colors">
             <label>Top left <input type="color" id="bg-a" /></label>
@@ -87,7 +95,12 @@
         </section>
 
         <section>
-          <h3>Values</h3>
+          <h3>
+            Values
+            <button type="button" class="section-reset" data-reset="values" title="Reset value color and remove individual highlights">
+              Reset
+            </button>
+          </h3>
           <div class="colors">
             <label>Value color <input type="color" id="value-color" /></label>
           </div>
@@ -102,7 +115,12 @@
         </section>
 
         <section>
-          <h3>Signature</h3>
+          <h3>
+            Signature
+            <button type="button" class="section-reset" data-reset="signature" title="Reset signature size">
+              Reset
+            </button>
+          </h3>
           <label class="rng"
             >Size
             <input type="range" id="sig-size" min="28" max="120" value="62"

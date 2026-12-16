@@ -1,0 +1,27 @@
+/* VBar-only blocks. Classes are prefixed with "vbar-" to avoid clashing with other systems. */
+
+/* Headspeed per bank */
+.vbar-bank-card {
+  padding: 20px 22px;
+}
+.vbar-bank {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.vbar-bank .cl {
+  flex-shrink: 0;
+  margin: 0 0 4px;
+}
+.vbar-bank-value {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+.vbar-bank-value .huge {
+  font-size: 42px;
+  font-weight: 800;
+}

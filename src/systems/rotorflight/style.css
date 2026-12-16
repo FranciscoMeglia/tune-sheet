@@ -1,0 +1,64 @@
+/* Rotorflight-only blocks. Classes are prefixed with "rf-" to avoid clashing with other systems. */
+
+/* Tail stop gains (CW / CCW) */
+.rf-stop {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 8px;
+}
+.rf-stop > div {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rf-stop-icon {
+  display: flex;
+  color: var(--accent);
+}
+.rf-stop small {
+  display: block;
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+}
+.rf-big {
+  color: var(--value);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* Governor: headspeed + gain chips */
+.rf-gov-rpm {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  margin: 2px 0 14px;
+}
+.rf-chips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.rf-chip {
+  min-width: 0;
+  overflow: hidden;
+  padding: 6px 2px 5px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--value);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rf-chip > span:not(.v) {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 500;
+}

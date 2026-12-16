@@ -1,0 +1,531 @@
+/*
+ * The exported sheet and the shared building blocks from src/sheet/components.js.
+ * System-specific styles live next to each system (src/systems/<id>/style.css).
+ *
+ * Overflow rule: values never resize or push the layout. Every grid track is minmax(0, …)
+ * and text that doesn't fit is cut with an ellipsis. The title and the signature first
+ * shrink to fit (fitText in src/app/editor.js).
+ */
+
+.sheet {
+  --accent: #ef4444;
+  --value: #ffffff;
+  --sig: 62px;
+  --card: rgba(255, 255, 255, 0.035);
+  --line: rgba(255, 255, 255, 0.075);
+  --muted: #8d8d96;
+  --label: #a7a7b0;
+
+  position: relative;
+  overflow: hidden;
+  width: 1200px;
+  padding: 52px 72px 44px;
+  color: #fff;
+  font-family: 'InterSheet', sans-serif;
+  font-feature-settings: 'tnum' 1, 'cv11' 1;
+}
+
+/* Shared "cut with ellipsis" behavior */
+.ellipsis,
+.ttl h1,
+.sub .v,
+.badge .v,
+.brand,
+.sec .sec-sub,
+.tbl .td,
+.tbl .rl,
+.kv .rl,
+.kv .kvv,
+.huge,
+.tag-l,
+.pill {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ───────────── editable values ───────────── */
+.v {
+  display: inline;
+  border-radius: 4px;
+  outline: none;
+  white-space: pre;
+  cursor: text;
+  transition: background 0.12s;
+}
+.v:empty::before {
+  content: attr(data-ph);
+  color: rgba(255, 255, 255, 0.2);
+  font-weight: inherit;
+}
+.v:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+.v:focus {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+/* While exporting: no placeholders, no editing highlights */
+.exporting .v:empty::before {
+  content: '';
+}
+.exporting .v,
+.exporting .v:hover {
+  background: none !important;
+  box-shadow: none !important;
+}
+
+/* ───────────── header ───────────── */
+.hd {
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 170px;
+  margin-bottom: 18px;
+}
+.hd > * {
+  min-width: 0;
+}
+
+.photo {
+  position: relative;
+  height: 170px;
+  cursor: pointer;
+}
+.photo img {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: center;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45));
+}
+.photo.has img {
+  display: block;
+}
+.photo-ph {
+  position: absolute;
+  inset: 10px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+}
+.photo-ph small {
+  color: rgba(255, 255, 255, 0.3);
+}
+.photo.drag .photo-ph {
+  border-color: var(--accent);
+  color: #fff;
+}
+.photo.has .photo-ph,
+.exporting .photo-ph {
+  display: none;
+}
+
+.ttl h1 {
+  margin: 0;
+  padding-bottom: 0.08em; /* room for descenders inside the clipped box */
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin-top: 8px;
+  color: var(--accent);
+  font-size: 19px;
+  font-weight: 600;
+}
+.sub-ic {
+  display: inline-flex;
+  color: var(--accent);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  margin-top: 14px;
+  padding: 6px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.exporting .sub:has(.v:empty),
+.exporting .badge:has(.v:empty) {
+  display: none;
+}
+.brand {
+  align-self: start;
+  max-width: 220px;
+  margin-top: 34px;
+  text-align: right;
+}
+.brand .ts {
+  color: var(--accent);
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+.brand .v {
+  margin-top: 3px;
+  color: #a1a1aa;
+  font-size: 12.5px;
+}
+
+/* ───────────── section titles ───────────── */
+.sec {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 26px 0 14px;
+}
+.sec h2 {
+  flex-shrink: 0;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sec .sec-sub {
+  max-width: 55%;
+  color: var(--label);
+  font-size: 15px;
+  font-weight: 400;
+}
+.sec i {
+  flex: 1;
+  align-self: center;
+  min-width: 24px;
+  height: 1px;
+  margin-top: 2px;
+  background: var(--line);
+}
+
+/* ───────────── grid, stack, card ───────────── */
+.grid {
+  display: grid;
+  gap: 15px;
+}
+.grid > * {
+  min-width: 0;
+}
+.grid > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.card {
+  padding: 17px 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+.card.fill {
+  flex: 1;
+}
+/* card labels are fixed text: they wrap rather than get cut */
+.cl {
+  min-width: 0;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.cl b {
+  margin: 0 4px;
+  font-weight: 500;
+}
+.cl .v.inl {
+  color: var(--value);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/* ───────────── tables ───────────── */
+.tbl {
+  display: grid;
+  align-items: center;
+  gap: 9px 6px;
+}
+.tbl .th {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+.tbl .rl {
+  color: var(--label);
+  font-size: 14.5px;
+}
+.tbl .td {
+  color: var(--value);
+  font-size: 18px;
+  font-weight: 600;
+  text-align: right;
+}
+.tbl .td .v {
+  text-align: right;
+}
+.tbl .tsub {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.tbl .span-all {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+/* bankTable(): denser, and values that differ between banks use the accent */
+.tbl.banks {
+  row-gap: 7px;
+}
+.tbl.banks .rl {
+  font-size: 14px;
+}
+.tbl.banks .td {
+  font-size: 16.5px;
+}
+.tbl.banks .span-all {
+  font-size: 14px;
+}
+.td.diff .v {
+  color: var(--accent);
+}
+
+/* ───────────── key / value rows ───────────── */
+/* each row lays out on its own, so a long label in one row doesn't squeeze the others */
+.kv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 11px;
+}
+.kvr {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 10px;
+}
+.kv .rl {
+  color: var(--label);
+  font-size: 14.5px;
+}
+.kv .kvv {
+  color: var(--value);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: right;
+}
+.kv .kvv .v {
+  text-align: right;
+}
+.gsep {
+  margin: 0 1px;
+}
+
+/* ───────────── big numbers ───────────── */
+.huge {
+  flex-shrink: 1;
+  color: var(--value);
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+.unit {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ───────────── equipment tags & notes ───────────── */
+.tags {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  align-items: center;
+  row-gap: 12px;
+}
+.tag-l {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--label);
+  font-size: 14.5px;
+}
+.tag-l i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.lf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  border-radius: 8px;
+  outline: none;
+  cursor: text;
+}
+.lf:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+.lf .ph {
+  color: rgba(255, 255, 255, 0.25);
+  font-size: 13.5px;
+}
+.lf-edit {
+  display: block;
+  width: 100%;
+  min-height: 30px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 1.5px var(--accent);
+  font-size: 14.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.exporting .lf .ph {
+  display: none;
+}
+.exporting .lf:hover {
+  background: none;
+}
+
+.pill {
+  --c: var(--tag);
+  max-width: 100%;
+  padding: 5px 12px;
+  border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 28%, transparent);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lf-notes {
+  display: block;
+}
+.lf-notes ul {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lf-notes li {
+  position: relative;
+  margin-bottom: 6px;
+  padding-left: 18px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.lf-notes li::before {
+  content: '';
+  position: absolute;
+  top: 0.58em;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ───────────── footer ───────────── */
+.ft {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-height: 70px;
+  margin-top: 22px;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.sheet.no-diff .legend {
+  display: none;
+}
+
+.sig {
+  min-width: 0;
+  max-width: 62%;
+  margin-left: auto;
+  text-align: right;
+}
+.sig-l {
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+/*
+ * The script font's ink reaches ~0.86em above the baseline (accented capitals) and its
+ * ascent + descent is ~1.51em, so the line box must be at least that tall or the ink pokes
+ * out above it and overlaps "Setup by". The negative margin trims unused space under descenders.
+ */
+.sig-v {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 100%;
+  margin-bottom: -0.12em;
+  padding: 0 8px 0 18px;
+  font-family: 'Signature', cursive;
+  font-size: var(--sig);
+  line-height: 1.55;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+  vertical-align: top;
+}
+.sig-v:empty::before {
+  font-family: 'InterSheet', sans-serif;
+  font-size: 16px;
+}
+.exporting .sig:has(.v:empty) {
+  visibility: hidden;
+}
