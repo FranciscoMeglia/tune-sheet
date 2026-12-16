@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tune Sheet · VBar EVO & Rotorflight</title>
+    <meta
+      name="description"
+      content="Build your helicopter tune sheet (VBar EVO or Rotorflight) and export it as a PNG to share."
+    />
+    <meta name="theme-color" content="#0d0d10" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Tune Sheet · VBar EVO & Rotorflight" />
+    <meta
+      property="og:description"
+      content="Build your helicopter tune sheet (VBar EVO or Rotorflight) and export it as a PNG to share."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ef4444'/><path d='M6 11h20M16 11v6M10 21h12' stroke='white' stroke-width='3' stroke-linecap='round'/></svg>"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="side">
+        <div class="side-hd">
+          <div class="logo">Tune Sheet</div>
+          <p>
+            Click any value on the sheet to edit it. <kbd>Enter</kbd> or
+            <kbd>Tab</kbd> moves to the next one.
+          </p>
+        </div>
+
+        <section>
+          <h3>System</h3>
+          <div class="seg" id="system">
+            <button data-sys="vbar">VBar EVO</button>
+            <button data-sys="rf">Rotorflight</button>
+          </div>
+        </section>
+
+        <section>
+          <h3>Model photo</h3>
+          <div class="row">
+            <button class="btn" id="photo-pick">Upload photo</button>
+            <button class="btn ghost" id="photo-clear">Remove</button>
+          </div>
+          <input type="file" id="photo-file" accept="image/*" hidden />
+          <label class="rng"
+            >Size
+            <input type="range" id="photo-scale" min="40" max="220" value="100"
+          /></label>
+          <label class="rng"
+            >Horizontal
+            <input type="range" id="photo-x" min="-250" max="250" value="0"
+          /></label>
+          <label class="rng"
+            >Vertical
+            <input type="range" id="photo-y" min="-120" max="120" value="0"
+          /></label>
+          <label class="chk"
+            ><input type="checkbox" id="photo-flip" /> Flip horizontally</label
+          >
+          <p class="hint">
+            Tip: use a PNG with a transparent background (e.g. via remove.bg) so
+            it blends in.
+          </p>
+        </section>
+
+        <section>
+          <h3>Background</h3>
+          <div class="presets" id="presets"></div>
+          <div class="colors">
+            <label>Top left <input type="color" id="bg-a" /></label>
+            <label>Bottom right <input type="color" id="bg-b" /></label>
+            <label>Base <input type="color" id="bg-base" /></label>
+            <label>Accent <input type="color" id="accent" /></label>
+          </div>
+          <label class="rng"
+            >Intensity
+            <input type="range" id="bg-int" min="0" max="100" value="60"
+          /></label>
+          <label class="rng"
+            >Glow size
+            <input type="range" id="bg-size" min="30" max="120" value="70"
+          /></label>
+        </section>
+
+        <section>
+          <h3>Values</h3>
+          <div class="colors">
+            <label>Value color <input type="color" id="value-color" /></label>
+          </div>
+          <label class="chk" id="diff-wrap"
+            ><input type="checkbox" id="diff" /> Highlight bank
+            differences</label
+          >
+          <p class="hint">
+            To highlight a single value, click it and pick a color from the
+            toolbar that appears above it.
+          </p>
+        </section>
+
+        <section>
+          <h3>Signature</h3>
+          <label class="rng"
+            >Size
+            <input type="range" id="sig-size" min="28" max="120" value="62"
+          /></label>
+        </section>
+
+        <section>
+          <h3>Export</h3>
+          <label class="sel"
+            >Resolution
+            <select id="quality">
+              <option value="2">2× · 2400 px</option>
+              <option value="3" selected>3× · 3600 px</option>
+              <option value="4">4× · 4800 px (max)</option>
+            </select>
+          </label>
+          <button class="btn primary" id="export">Download PNG</button>
+          <p class="hint" id="export-msg"></p>
+        </section>
+
+        <section>
+          <div class="row">
+            <button class="btn ghost" id="example">Load example</button>
+            <button class="btn ghost" id="remove-example">
+              Remove example
+            </button>
+          </div>
+          <p class="hint">Everything is saved automatically in this browser.</p>
+        </section>
+
+        <footer class="credit">
+          <p>
+            Made with <span class="heart" aria-label="love">♥</span> by
+            <strong>Francisco Meglia</strong>
+          </p>
+          <div class="social">
+            <a
+              href="https://www.facebook.com/francisco.meglia/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook"
+              title="Facebook"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="currentColor"
+              >
+                <path
+                  d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"
+                />
+              </svg>
+            </a>
+            <a
+              href="https://www.instagram.com/fran_meglia_heli/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              title="Instagram"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle
+                  cx="17.2"
+                  cy="6.8"
+                  r="0.6"
+                  fill="currentColor"
+                  stroke="none"
+                />
+              </svg>
+            </a>
+            <a
+              href="https://www.linkedin.com/in/franciscomeglia/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              title="LinkedIn"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="currentColor"
+              >
+                <path
+                  d="M4.5 9h3.2v10.5H4.5zM6.1 3.8a1.85 1.85 0 1 1 0 3.7 1.85 1.85 0 0 1 0-3.7zM9.9 9h3.1v1.5h.04c.43-.8 1.5-1.7 3.1-1.7 3.3 0 3.9 2.2 3.9 5v5.7h-3.2v-5c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7v5.1H9.9z"
+                />
+              </svg>
+            </a>
+          </div>
+        </footer>
+      </aside>
+
+      <main class="stage" id="stage">
+        <div class="stage-inner" id="stage-inner">
+          <div class="sheet" id="sheet"></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- per-value color toolbar (lives outside the sheet so it never ends up in the export) -->
+    <div class="vtool" id="vtool"></div>
+
+    <div
+      class="modal"
+      id="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div class="modal-box">
+        <h4 id="modal-title"></h4>
+        <p id="modal-text"></p>
+        <div class="row">
+          <button class="btn ghost" data-answer="no">Cancel</button>
+          <button class="btn primary" data-answer="yes" id="modal-ok"></button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
