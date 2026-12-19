@@ -1,0 +1,98 @@
+const PROFILE_COUNT = 3;
+const PID_TERMS = { p: 'p', i: 'i', d: 'd', f: 'ff', b: 'b', o: 'o' };
+const AXES = ['roll', 'pitch', 'yaw'];
+const RATE_SETTING = /^(rates_type|rateprofile_name|cyclic_ring|(?:roll|pitch|yaw|collective)_(?:rc_rate|srate|expo|accel_limit|response)|setpoint_boost_(?:gain|cutoff))$/;
+
+export function parseRotorflightDiff(text) {
+  const values = {};
+  const settings = new Map();
+  let pidProfile = 0;
+  let rateProfile = 0;
+  const usedPidProfiles = new Set();
+  const usedRateProfiles = new Set();
+
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+
+    let match = line.match(/^profile\s+(\d+)\b/i);
+    if (match) {
+      pidProfile = Number(match[1]);
+      continue;
+    }
+    match = line.match(/^rateprofile\s+(\d+)\b/i);
+    if (match) {
+      rateProfile = Number(match[1]);
+      continue;
+    }
+    match = line.match(/^set\s+([a-z0-9_]+)\s*=\s*(.*?)\s*$/i);
+    if (match) {
+      const name = match[1].toLowerCase();
+      if (RATE_SETTING.test(name)) {
+        usedRateProfiles.add(rateProfile);
+        settings.set(`rate:${rateProfile}:${name}`, match[2]);
+      } else {
+        usedPidProfiles.add(pidProfile);
+        settings.set(`pid:${pidProfile}:${name}`, match[2]);
+      }
+    }
+  }
+
+  const getPid = (pid, key) => settings.get(`pid:${pid}:${key}`);
+  const getRate = (rate, key) => settings.get(`rate:${rate}:${key}`);
+  const put = (key, value) => {
+    if (value !== undefined && value !== '') values[key] = value;
+  };
+
+  put('title', getPid(0, 'name') ?? getPid(0, 'display_name'));
+
+  for (let profile = 0; profile < PROFILE_COUNT; profile += 1) {
+    const sheetProfile = profile + 1;
+    for (const axis of AXES) {
+      for (const [source, target] of Object.entries(PID_TERMS)) {
+        put(`p${sheetProfile}.pid.${axis}.${target}`, getPid(profile, `${axis}_${source}_gain`));
+      }
+      for (const term of ['d', 'b']) {
+        put(`p${sheetProfile}.bw.${axis}.${term}`, getPid(profile, `${axis}_${term}_cutoff`));
+      }
+    }
+    put(`p${sheetProfile}.tail.cw`, getPid(profile, 'yaw_cw_stop_gain'));
+    put(`p${sheetProfile}.tail.ccw`, getPid(profile, 'yaw_ccw_stop_gain'));
+    for (const [source, target] of Object.entries({
+      gov_headspeed: 'rpm', gov_gain: 'gain', gov_p_gain: 'p', gov_i_gain: 'i', gov_d_gain: 'd', gov_f_gain: 'ff',
+    })) put(`p${sheetProfile}.gov.${target}`, getPid(profile, source));
+  }
+
+  for (let profile = 0; profile < PROFILE_COUNT; profile += 1) {
+    const sheetProfile = profile + 1;
+    const rateType = getRate(profile, 'rates_type');
+    put('rates.type', rateType ? `${rateType} rates` : undefined);
+    for (const axis of AXES) {
+      put(`r${sheetProfile}.${axis}.rate`, getRate(profile, `${axis}_rc_rate`));
+      put(`r${sheetProfile}.${axis}.shape`, getRate(profile, `${axis}_srate`));
+      put(`r${sheetProfile}.${axis}.expo`, getRate(profile, `${axis}_expo`));
+    }
+    put(`r${sheetProfile}.coll.rate`, getRate(profile, 'collective_rc_rate'));
+    put(`r${sheetProfile}.coll.shape`, getRate(profile, 'collective_srate'));
+    put(`r${sheetProfile}.coll.expo`, getRate(profile, 'collective_expo'));
+    put(`r${sheetProfile}.ring`, getRate(profile, 'cyclic_ring'));
+  }
+
+  for (const [setting, prefix] of [['main_rotor_gear_ratio', 'gear.main'], ['tail_rotor_gear_ratio', 'gear.tail']]) {
+    const ratio = getPid(0, setting)?.split(',').map((part) => part.trim());
+    if (ratio?.length === 2) {
+      put(`${prefix}.a`, ratio[0]);
+      put(`${prefix}.b`, ratio[1]);
+    }
+  }
+
+  const commentName = text.match(/^\s*#\s*name:\s*(.+?)\s*$/im)?.[1];
+  if (!values.title && commentName) values.title = commentName;
+
+  const warnings = [];
+  if ([...usedPidProfiles].some((index) => index >= PROFILE_COUNT)) warnings.push('Only PID profiles 1–3 are shown; higher profiles were not imported.');
+  if ([...usedRateProfiles].some((index) => index >= PROFILE_COUNT)) warnings.push('Only rate profiles 1–3 are shown; higher profiles were not imported.');
+  if (/not flight-ready|migration draft/i.test(text)) warnings.push('Source file is marked as a non-flight-ready migration draft.');
+
+  return { values, settingCount: settings.size, warnings };
+}
