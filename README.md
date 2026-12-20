@@ -15,7 +15,7 @@ Supports **VBar Control EVO** and **Rotorflight**.
 
 ## Rotorflight import
 
-Use **Import diff / dump** and select a text file saved from the Rotorflight Configurator. The file is parsed in your browser and is not uploaded to a server. PID/rate profiles beyond the three shown on the sheet are reported and skipped. The importer does not validate whether a configuration is safe to fly.
+Use **Import diff / dump** and select a text file saved from the Rotorflight Configurator. The file is parsed in your browser and is not uploaded to a server. PID/rate profiles beyond the three shown on the sheet are reported and skipped. Servo outputs 1–3 and 4 are copied as raw CLI parameters into the Cyclic and Tail fields. The importer does not validate whether a configuration is safe to fly.
 
 ## Privacy
 

@@ -6,6 +6,7 @@ const RATE_SETTING = /^(rates_type|rateprofile_name|cyclic_ring|(?:roll|pitch|ya
 export function parseRotorflightDiff(text) {
   const values = {};
   const settings = new Map();
+  const servos = new Map();
   let pidProfile = 0;
   let rateProfile = 0;
   const usedPidProfiles = new Set();
@@ -15,7 +16,17 @@ export function parseRotorflightDiff(text) {
     const line = rawLine.trim();
     if (!line || line.startsWith('#')) continue;
 
-    let match = line.match(/^profile\s+(\d+)\b/i);
+    let match = line.match(/^servo\s+(\d+)\s+(.+)$/i);
+    if (match) {
+      const output = Number(match[1]);
+      const params = match[2].trim().split(/\s+/);
+      if (params.length === 8 && params.every((value) => /^[-+]?\d+$/.test(value))) {
+        servos.set(output, params);
+      }
+      continue;
+    }
+
+    match = line.match(/^profile\s+(\d+)\b/i);
     if (match) {
       pidProfile = Number(match[1]);
       continue;
@@ -85,6 +96,13 @@ export function parseRotorflightDiff(text) {
       put(`${prefix}.b`, ratio[1]);
     }
   }
+
+  const formatServos = (outputs) => outputs
+    .filter((output) => servos.has(output))
+    .map((output) => `S${output} ${servos.get(output).join('/')}`)
+    .join('; ');
+  put('servo.cyclic', formatServos([1, 2, 3]) || undefined);
+  put('servo.tail', formatServos([4]) || undefined);
 
   const commentName = text.match(/^\s*#\s*name:\s*(.+?)\s*$/im)?.[1];
   if (!values.title && commentName) values.title = commentName;

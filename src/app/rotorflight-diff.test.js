@@ -35,6 +35,15 @@ set roll_rc_rate = 20
   assert.equal(result.values['rates.type'], 'ACTUAL rates');
 });
 
+test('maps swash and tail servo configuration to setup fields', () => {
+  const result = parseRotorflightDiff(`servo 1 1500 -500 500 500 500 333 0 3
+servo 2 1510 -450 450 500 500 333 0 3
+servo 3 1490 -400 400 500 500 333 0 3
+servo 4 750 -250 250 250 250 560 0 0`);
+  assert.equal(result.values['servo.cyclic'], 'S1 1500/-500/500/500/500/333/0/3; S2 1510/-450/450/500/500/333/0/3; S3 1490/-400/400/500/500/333/0/3');
+  assert.equal(result.values['servo.tail'], 'S4 750/-250/250/250/250/560/0/0');
+});
+
 test('warns when visible profiles are exceeded and draft is marked unsafe', () => {
   const result = parseRotorflightDiff(`# NOT FLIGHT-READY migration draft\nprofile 4\nset roll_p_gain = 99\nrateprofile 5\nset rates_type = ACTUAL`);
   assert.equal(result.values['p1.pid.roll.p'], undefined);
