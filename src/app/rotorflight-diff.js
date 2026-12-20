@@ -2,6 +2,7 @@ const PROFILE_COUNT = 3;
 const PID_TERMS = { p: 'p', i: 'i', d: 'd', f: 'ff', b: 'b', o: 'o' };
 const AXES = ['roll', 'pitch', 'yaw'];
 const RATE_SETTING = /^(rates_type|rateprofile_name|cyclic_ring|(?:roll|pitch|yaw|collective)_(?:rc_rate|srate|expo|accel_limit|response)|setpoint_boost_(?:gain|cutoff))$/;
+const GLOBAL_SETTING = /^(crsf_telemetry_link_rate|crsf_telemetry_link_ratio)$/;
 
 export function parseRotorflightDiff(text) {
   const values = {};
@@ -39,7 +40,9 @@ export function parseRotorflightDiff(text) {
     match = line.match(/^set\s+([a-z0-9_]+)\s*=\s*(.*?)\s*$/i);
     if (match) {
       const name = match[1].toLowerCase();
-      if (RATE_SETTING.test(name)) {
+      if (GLOBAL_SETTING.test(name)) {
+        settings.set(`global:${name}`, match[2]);
+      } else if (RATE_SETTING.test(name)) {
         usedRateProfiles.add(rateProfile);
         settings.set(`rate:${rateProfile}:${name}`, match[2]);
       } else {
@@ -51,6 +54,7 @@ export function parseRotorflightDiff(text) {
 
   const getPid = (pid, key) => settings.get(`pid:${pid}:${key}`);
   const getRate = (rate, key) => settings.get(`rate:${rate}:${key}`);
+  const getGlobal = (key) => settings.get(`global:${key}`);
   const put = (key, value) => {
     if (value !== undefined && value !== '') values[key] = value;
   };
@@ -97,12 +101,21 @@ export function parseRotorflightDiff(text) {
     }
   }
 
-  const formatServos = (outputs) => outputs
-    .filter((output) => servos.has(output))
-    .map((output) => `S${output} ${servos.get(output).join('/')}`)
-    .join('; ');
-  put('servo.cyclic', formatServos([1, 2, 3]) || undefined);
-  put('servo.tail', formatServos([4]) || undefined);
+  const servoSummary = (outputs) => {
+    const rows = outputs.map((output) => servos.get(output)).filter(Boolean);
+    if (!rows.length) return undefined;
+    const centers = [...new Set(rows.map(([center]) => center))];
+    const rates = [...new Set(rows.map((params) => params[5]))];
+    if (centers.length !== 1 || rates.length !== 1) return undefined;
+    return `${centers[0]} µs · ${rates[0]} Hz`;
+  };
+  put('servo.cyclic', servoSummary([1, 2, 3]));
+  put('servo.tail', servoSummary([4]));
+
+  const packetRate = getGlobal('crsf_telemetry_link_rate');
+  if (packetRate && Number(packetRate) > 0) put('rx.packet_rate', `${packetRate} Hz`);
+  const telemetryRatio = getGlobal('crsf_telemetry_link_ratio');
+  if (telemetryRatio && Number(telemetryRatio) > 0) put('rx.telemetry', `1:${telemetryRatio}`);
 
   const commentName = text.match(/^\s*#\s*name:\s*(.+?)\s*$/im)?.[1];
   if (!values.title && commentName) values.title = commentName;
