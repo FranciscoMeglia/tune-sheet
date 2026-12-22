@@ -13,6 +13,7 @@ const hasValues = (doc) => Object.values(doc.values).some((v) => v?.trim());
 export function syncControls() {
   const doc = currentDoc();
   $$('#system button').forEach((b) => b.classList.toggle('on', b.dataset.sys === state.system));
+  $('#rotorflight-import-section').hidden = state.system !== 'rotorflight';
   $('#diff-wrap').hidden = !currentSystem().bankDiff;
   $('#diff').checked = doc.diff;
 

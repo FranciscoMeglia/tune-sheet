@@ -14,6 +14,7 @@ import { initPhoto, applyPhoto } from './app/photo.js';
 import { initControls, syncControls } from './app/controls.js';
 import { initExport } from './app/exporter.js';
 import { initStage, fitStage } from './app/stage.js';
+import { initRotorflightImporter } from './app/rotorflight-importer.js';
 
 /** Rebuilds the sheet for the current system and fills it from state. */
 function render() {
@@ -45,6 +46,7 @@ initPhoto({ onChange: syncControls });
 initControls({ render });
 initExport();
 initStage();
+initRotorflightImporter({ render });
 
 render();
 restorePhotos();
