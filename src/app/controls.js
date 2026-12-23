@@ -1,19 +1,19 @@
 /** Sidebar controls: system picker, photo placement, colors, signature size and example data. */
 import { $, $$ } from './dom.js';
 import { SYSTEMS } from '../systems/index.js';
-import { state, currentDoc, currentSystem, persist, createDoc, PHOTO_DEFAULTS } from './store.js';
+import { state, currentDoc, currentSystem, persist, createDoc, hasValues, PHOTO_DEFAULTS } from './store.js';
 import { PRESETS, applyTheme } from './theme.js';
 import { applyPhoto, clearPhoto } from './photo.js';
 import { updateDerived, fitText } from './editor.js';
 import { confirmDialog } from './modal.js';
-
-const hasValues = (doc) => Object.values(doc.values).some((v) => v?.trim());
 
 /** Mirrors the current doc into the sidebar inputs (after switching system, loading, etc.). */
 export function syncControls() {
   const doc = currentDoc();
   $$('#system button').forEach((b) => b.classList.toggle('on', b.dataset.sys === state.system));
   $('#rotorflight-import-section').hidden = state.system !== 'rotorflight';
+  $('#vbar-import-section').hidden = state.system !== 'vbar';
+  $('#motor-tail').checked = doc.motorTail;
   $('#diff-wrap').hidden = !currentSystem().bankDiff;
   $('#diff').checked = doc.diff;
 
@@ -123,6 +123,7 @@ function initExampleButtons(render) {
     if (!confirmed) return;
     doc.values = { ...currentSystem().example };
     doc.colors = {};
+    doc.motorTail = true; // the VBar example has a tail motor
     render();
     persist();
   });

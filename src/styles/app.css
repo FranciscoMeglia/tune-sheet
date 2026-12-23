@@ -217,6 +217,16 @@ kbd {
   cursor: pointer;
 }
 
+/* VBar import: drop zone */
+#vbar-import-section.drag {
+  border-radius: 8px;
+  outline: 1.5px dashed var(--ui-accent, #ef4444);
+  outline-offset: 6px;
+}
+.hint.error {
+  color: #f87171;
+}
+
 /* credits */
 .credit {
   margin-top: 22px;

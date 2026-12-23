@@ -13,7 +13,8 @@ import rotorflight from './rotorflight/index.js';
  * @property {{a: string, b: string, base: string, accent: string}} theme
  *           Default colors (hex): top-left glow, bottom-right glow, background, accent.
  * @property {boolean} bankDiff  Offer "Highlight bank differences" (for sheets using bankTable()).
- * @property {() => string} template  Returns the sheet's HTML, built with the helpers in src/sheet/.
+ * @property {(doc: import('../app/store.js').Doc) => string} template
+ *           Returns the sheet's HTML, built with the helpers in src/sheet/.
  * @property {Object<string, string>} example  Values loaded by "Load example", keyed like the fields.
  */
 

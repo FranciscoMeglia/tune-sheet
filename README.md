@@ -12,10 +12,23 @@ Supports **VBar Control EVO** and **Rotorflight**.
 - VBar: values that change between banks are highlighted automatically.
 - Export as PNG at up to 4800 px wide.
 - Import Rotorflight CLI `diff all` / `dump all` text files locally; supported tune values fill the Rotorflight sheet.
+- Import VBar EVO setup files locally; supported values fill the VBar sheet.
 
 ## Rotorflight import
 
-Use **Import diff / dump** and select a text file saved from the Rotorflight Configurator. The file is parsed in your browser and is not uploaded to a server. PID/rate profiles beyond the three shown on the sheet are reported and skipped. Matching servo outputs 1–3 and output 4 are summarized as center pulse and update rate in the Cyclic and Tail fields. CRSF packet rate and telemetry ratio are shown only when their explicit CLI settings are present; the receiver protocol alone is not enough to infer them. The importer does not validate whether a configuration is safe to fly.
+Use **Import diff / dump** and select a `.txt` or `.diff` file saved from the Rotorflight Configurator. The file is parsed in your browser and is not uploaded to a server. PID/rate profiles beyond the three shown on the sheet are reported and skipped. Matching servo outputs 1–3 and output 4 are summarized as center pulse and update rate in the Cyclic and Tail fields. CRSF packet rate and telemetry ratio are shown only when their explicit CLI settings are present; the receiver protocol alone is not enough to infer them. The importer does not validate whether a configuration is safe to fly.
+
+## VBar EVO import
+
+Save the setup from the radio with a `.txt` extension, then use **Import VBar EVO setup** to choose (or drop) it. If the file has no extension, just rename it: its content is binary, so opening it and saving it in a text editor breaks it. It is parsed in your browser, never uploaded.
+
+- Banks 1–3 and the general setup fill the sheet. The autorotation bank is read but not shown.
+- Some options (swashplate type, servos, governor mode, sensor…) haven't been located in the file. Fill them in on the sheet.
+- Tail servo, tail direction and trims aren't fully verified. An unknown RPM range or tail servo is reported and left empty instead of guessed.
+- Importing keeps your photo, model name, signature, colors and the fields completed by hand.
+- **Motor-driven tail** is detected from the file and can be changed by hand. It shows Torque Extension and switches the names of two tail parameters.
+
+The file map was worked out by comparing setups with the radio's screens (VBar EVO V8.x, two helis). It is not official Mikado documentation, so always compare the sheet with your radio. The importer is read-only: never use it to create or modify VBar files.
 
 ## Privacy
 
@@ -63,7 +76,7 @@ src/
      name: 'Brain2',        // sidebar button label
      theme: { a: '#1c5a8a', b: '#1c8a6a', base: '#1a1b1e', accent: '#38bdf8' }, // default colors
      bankDiff: false,       // true if the sheet uses bankTable() and should highlight bank differences
-     template,              // () => HTML string, built with the helpers below
+     template,              // (doc) => HTML string, built with the helpers below
      example,               // values for "Load example" (from example.js)
    };
    ```

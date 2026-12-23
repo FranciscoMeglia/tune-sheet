@@ -15,11 +15,12 @@ import { initControls, syncControls } from './app/controls.js';
 import { initExport } from './app/exporter.js';
 import { initStage, fitStage } from './app/stage.js';
 import { initRotorflightImporter } from './app/rotorflight-importer.js';
+import { initVbarImporter } from './app/vbar-importer.js';
 
 /** Rebuilds the sheet for the current system and fills it from state. */
 function render() {
   hideColorToolbar();
-  sheet.innerHTML = currentSystem().template();
+  sheet.innerHTML = currentSystem().template(currentDoc());
   sheet.dataset.system = state.system;
   fillSheet();
   applyTheme(currentDoc());
@@ -47,6 +48,7 @@ initControls({ render });
 initExport();
 initStage();
 initRotorflightImporter({ render });
+initVbarImporter({ render });
 
 render();
 restorePhotos();
