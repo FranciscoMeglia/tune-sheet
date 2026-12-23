@@ -22,7 +22,11 @@ const MAIN_ROTOR = [
   { label: 'Swash Algorithm', text: true, placeholder: 'Optimized Swash V8.2' },
 ];
 
-const TAIL_ROTOR = [
+/**
+ * The radio names some tail parameters differently depending on whether the tail has a motor or
+ * a servo. The keys are the same in both cases, so switching never loses values.
+ */
+const tailRotor = (motorTail) => [
   'Exponential',
   'Rotation Rate',
   'Control Response',
@@ -30,12 +34,12 @@ const TAIL_ROTOR = [
   'Proportional',
   'Integral',
   'Tail Wag Supr.',
-  'Torque Extension',
+  ...(motorTail ? ['Torque Extension'] : []),
   'Coll. Precomp.',
   'Cycl. Precomp.',
   { heading: 'Tail extended' },
-  'Preload',
-  'Pitchcorrection',
+  { key: 'preload', label: motorTail ? 'Preload' : 'I Limiter' },
+  { key: 'pitchcorrection', label: motorTail ? 'Pitchcorrection' : 'I Discharge' },
   'Differential',
   'Stop Gain A',
   'Stop Gain B',
@@ -57,7 +61,7 @@ const headspeedCard = (bank) =>
     { className: 'vbar-bank-card' }
   );
 
-const template = () => `
+const template = ({ motorTail }) => `
 ${header()}
 
 ${section('Headspeed', { subtitleKey: 'hs.sub', subtitlePlaceholder: 'VBar Governor' })}
@@ -66,7 +70,7 @@ ${grid([1, 2, 3].map(headspeedCard))}
 ${grid(
   [
     stack(section('Main Rotor'), card(LOOP, bankTable('main', MAIN_ROTOR))),
-    stack(section('Tail Rotor'), card(LOOP, bankTable('tail', TAIL_ROTOR))),
+    stack(section('Tail Rotor'), card(LOOP, bankTable('tail', tailRotor(motorTail)))),
   ],
   2,
   { alignTop: true }

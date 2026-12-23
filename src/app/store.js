@@ -29,6 +29,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
  * @property {number} photoX
  * @property {number} photoY
  * @property {boolean} flip
+ * @property {boolean} motorTail  VBar: the tail has its own motor (as opposed to a tail servo).
  */
 
 /** @returns {Doc} */
@@ -40,7 +41,10 @@ export const createDoc = (system) => ({
   sigSize: 62,
   photo: null,
   ...PHOTO_DEFAULTS,
+  motorTail: true,
 });
+
+export const hasValues = (doc) => Object.values(doc.values).some((v) => v?.trim());
 
 const clamp = (value, fallback, min, max) => (Number.isFinite(+value) ? Math.min(max, Math.max(min, +value)) : fallback);
 
@@ -63,6 +67,7 @@ function normalizeDoc(system, raw = {}) {
   doc.photoX = clamp(raw.photoX, 0, -250, 250);
   doc.photoY = clamp(raw.photoY, 0, -120, 120);
   doc.flip = raw.flip === true;
+  doc.motorTail = raw.motorTail !== false;
   return doc;
 }
 

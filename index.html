@@ -37,11 +37,29 @@
           <div class="seg" id="system"></div>
         </section>
 
+        <section id="vbar-import-section" hidden>
+          <h3>VBar EVO setup</h3>
+          <button class="btn" id="vbar-import" type="button">Import VBar EVO setup</button>
+          <input type="file" id="vbar-file" accept=".txt,text/plain" hidden />
+          <p class="hint" id="vbar-status" aria-live="polite">Files are read locally in your browser.</p>
+          <p class="hint">
+            Not every value can be imported. Complete what's missing and check
+            the rest against your radio.
+          </p>
+          <label class="chk"
+            ><input type="checkbox" id="motor-tail" /> Motor-driven tail</label
+          >
+        </section>
+
         <section id="rotorflight-import-section" hidden>
           <h3>Rotorflight diff</h3>
           <button class="btn" id="diff-import" type="button">Import diff / dump</button>
           <input type="file" id="diff-file" accept=".txt,.diff,text/plain" hidden />
           <p class="hint" id="diff-status" aria-live="polite">Files are read locally in your browser.</p>
+          <p class="hint">
+            Not every value can be imported. Complete what's missing and check
+            the rest against your flight controller.
+          </p>
         </section>
 
         <section>

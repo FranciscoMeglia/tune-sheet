@@ -1,6 +1,7 @@
 import { $ } from './dom.js';
 import { state, currentDoc, persist } from './store.js';
 import { confirmDialog } from './modal.js';
+import { hasExtension } from './file-type.js';
 import { parseRotorflightDiff } from './rotorflight-diff.js';
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
@@ -16,6 +17,10 @@ export function initRotorflightImporter({ render }) {
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
+    if (!hasExtension(file.name, ['txt', 'diff'])) {
+      status.textContent = 'Only .txt and .diff files are accepted.';
+      return;
+    }
     if (file.size > MAX_FILE_SIZE) {
       status.textContent = 'File too large (maximum 2 MB).';
       return;
